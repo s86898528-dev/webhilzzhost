@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HORROR SYSTEM</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:red;
+    font-family:Arial, sans-serif;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.box{
+    width:350px;
+    background:#0f0f0f;
+    border:2px solid red;
+    box-shadow:0 0 30px red;
+    border-radius:15px;
+    padding:30px;
+    text-align:center;
+}
+
+h1{
+    color:red;
+    text-shadow:0 0 15px red;
+    animation:flicker .1s infinite;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:8px;
+    background:#111;
+    color:white;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:8px;
+    background:red;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#error{
+    margin-top:15px;
+    color:#ff5555;
+}
+
+#flash{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:white;
+    opacity:0;
+    pointer-events:none;
+    z-index:999;
+}
+
+video{
+    display:none;
+}
+
+@keyframes flicker{
+    0%{opacity:1;}
+    50%{opacity:0.5;}
+    100%{opacity:1;}
+}
+
+@keyframes shake{
+    0%{transform:translate(2px,2px);}
+    25%{transform:translate(-2px,2px);}
+    50%{transform:translate(2px,-2px);}
+    75%{transform:translate(-2px,-2px);}
+    100%{transform:translate(0);}
+}
+</style>
+</head>
+<body>
+
+<div id="flash"></div>
+
+<div class="box">
+    <h1>AKUN ANDA TELAH DI RETAS</h1>
+
+    <p>Masukkan password untuk menghentikan sistem</p>
+
+    <input type="password" id="password"
+    placeholder="Masukkan Password">
+
+    <button onclick="checkPassword()">
+        BUKA SISTEM
+    </button>
+
+    <div id="error"></div>
+</div>
+
+<video id="video" autoplay playsinline></video>
+
+<script>
+
+let track = null;
+
+async function aktifkanKameraDanSenter(){
+
+    try{
+
+        const stream =
+        await navigator.mediaDevices.getUserMedia({
+            video:{
+                facingMode:"environment"
+            }
+        });
+
+        document
+        .getElementById("video")
+        .srcObject = stream;
+
+        track = stream.getVideoTracks()[0];
+
+        const capabilities = track.getCapabilities();
+
+        if(capabilities.torch){
+
+            setInterval(async ()=>{
+
+                await track.applyConstraints({
+                    advanced:[{torch:true}]
+                });
+
+                setTimeout(async ()=>{
+
+                    await track.applyConstraints({
+                        advanced:[{torch:false}]
+                    });
+
+                },300);
+
+            },600);
+        }
+
+    }catch(err){
+        console.log(err);
+    }
+}
+
+function jumpscare(){
+
+    navigator.vibrate?.([300,100,300,100,500]);
+
+    const flash =
+    document.getElementById("flash");
+
+    flash.style.opacity = "1";
+
+    setTimeout(()=>{
+        flash.style.opacity = "0";
+    },150);
+
+    const scream = new Audio(
+    "https://www.myinstants.com/media/sounds/scream.mp3"
+    );
+
+    scream.volume = 1;
+    scream.play();
+
+    document.body.style.animation =
+    "shake 0.05s infinite";
+
+    setTimeout(()=>{
+        document.body.style.animation = "none";
+    },3000);
+
+    aktifkanKameraDanSenter();
+}
+
+function checkPassword(){
+
+    const pass =
+    document.getElementById("password").value;
+
+    if(pass === "sahil123"){
+
+        alert("ACCESS GRANTED");
+
+    }else{
+
+        document.getElementById("error")
+        .innerText =
+        "PASSWORD SALAH!";
+
+        jumpscare();
+    }
+}
+
+</script>
+
+</body>
+</html>
+<div id="notif">
+    ⚠️ PERINGATAN SISTEM ⚠️<br>
+    Aktivitas mencurigakan terdeteksi...
+</div>
+
+<style>
+#notif{
+    position:fixed;
+    top:20px;
+    right:-400px;
+    width:320px;
+    background:#111;
+    color:red;
+    border:2px solid red;
+    box-shadow:0 0 20px red;
+    padding:15px;
+    border-radius:12px;
+    font-family:Arial;
+    z-index:9999;
+    transition:0.5s;
+    animation:flicker 0.1s infinite;
+}
+
+@keyframes flicker{
+    0%{opacity:1;}
+    50%{opacity:0.6;}
+    100%{opacity:1;}
+}
+</style>
+
+<script>
+const notif =
+document.getElementById("notif");
+
+const pesan = [
+"⚠️ Sistem sedang diretas...",
+"⚠️ Password bocor terdeteksi...",
+"⚠️ Menghubungkan ke server asing...",
+"⚠️ Kamera perangkat aktif...",
+"⚠️ Menghapus data perangkat...",
+"⚠️ Bokep ditemukan..."
+];
+
+let index = 0;
+
+function tampilNotif(){
+
+    notif.innerHTML = pesan[index];
+
+    notif.style.right = "20px";
+
+    setTimeout(()=>{
+        notif.style.right = "-400px";
+    },3000);
+
+    index++;
+
+    if(index >= pesan.length){
+        index = 0;
+    }
+}
+
+setInterval(tampilNotif,4000);
+
+setTimeout(tampilNotif,1000);
+</script>
+<a> <href="https://webhilzz.com>
